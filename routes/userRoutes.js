@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const userController = require('../controller/userController');
 const upload = require('../middlewares/upload'); // Multer + Cloudinary middleware
+const authMiddleware = require('../middlewares/authMiddleware');
 
 // Multi-step registration
 router.post('/create', userController.registerFirst);
@@ -25,4 +26,10 @@ router.post(
   userController.login
 )
 
+
+
+
+router.get('/me' , authMiddleware , userController.getMyProfile);
+router.get('/user/:userId',authMiddleware , userController.getUserProfile);
+router.get('/me/posts' , authMiddleware , userController.getAllPosts);
 module.exports = router;

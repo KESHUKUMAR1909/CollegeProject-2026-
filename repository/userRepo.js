@@ -3,7 +3,7 @@ const User = require('../model/userModel.js');
 const generateOTP = require('../utils/generateOTP.js');
 const bcrypt = require('bcryptjs');
 const sendEmail = require('../utils/sendMail.js');
-
+const Post = require('../model/postModel.js');
 // ================== Check if User Exists ==================
 const isUserExist = async (email) => {
     const user = await User.findOne({ email });
@@ -13,27 +13,27 @@ const isUserExist = async (email) => {
 
 
 const verifyToken = async (email, token) => {
-  const user = await User.findOne({ email });
+    const user = await User.findOne({ email });
 
-  if (!user) {
-    return { success: false, message: "User not found. Please make a valid request." };
-  }
-
-  const isVerified = user.token === token;
-
-  if (!isVerified) {
-    return { success: false, message: "Invalid token. Please make a valid request." };
-  }
-
-  return {
-    success: true,
-    message: "User verified successfully",
-    data: {
-      userId: user._id,
-      token: user.token,
-      email: user.email
+    if (!user) {
+        return { success: false, message: "User not found. Please make a valid request." };
     }
-  };
+
+    const isVerified = user.token === token;
+
+    if (!isVerified) {
+        return { success: false, message: "Invalid token. Please make a valid request." };
+    }
+
+    return {
+        success: true,
+        message: "User verified successfully",
+        data: {
+            userId: user._id,
+            token: user.token,
+            email: user.email
+        }
+    };
 };
 
 module.exports = verifyToken;
@@ -96,7 +96,7 @@ const verifyOtp = async (data) => {
         user.isVerified = true;
         await user.save();
 
-        return { success: true, message: "OTP verified successfully", userId: user._id  , token: user.token };
+        return { success: true, message: "OTP verified successfully", userId: user._id, token: user.token };
     } catch (error) {
         console.error(error);
         return { success: false, message: "Error while verifying OTP" };
@@ -249,6 +249,38 @@ const login = async (body) => {
     }
 };
 
+    
+
+
+const getProfile = async (userId) => {
+  try {
+    const user = await User.findById(userId).select("-password -otp -token");
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const posts = await Post.find({ user: userId })
+      .sort({ createdAt: -1 })
+      .populate("author", "name email");
+
+    return {
+      user,
+      posts,
+    };
+  } catch (error) {
+    console.error("Error while getting user profile with posts from the DB:", error.message);
+    throw error;
+  }
+};
+
+
+
+
+module.exports = { getUserProfile };
+
+
+
 module.exports = {
     createUserModel,
     verifyOtp,
@@ -256,5 +288,6 @@ module.exports = {
     fillRoleDetails,
     completeProfile,
     login,
-    verifyToken
+    verifyToken,
+    getProfile,
 };
