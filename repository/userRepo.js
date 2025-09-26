@@ -277,10 +277,6 @@ const getProfile = async (userId) => {
 
 
 
-module.exports = { getUserProfile };
-
-
-
 module.exports = {
     createUserModel,
     verifyOtp,

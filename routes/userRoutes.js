@@ -31,5 +31,4 @@ router.post(
 
 router.get('/me' , authMiddleware , userController.getMyProfile);
 router.get('/user/:userId',authMiddleware , userController.getUserProfile);
-router.get('/me/posts' , authMiddleware , userController.getAllPosts);
 module.exports = router;
